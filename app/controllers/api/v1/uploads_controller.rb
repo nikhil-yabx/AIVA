@@ -1,0 +1,100 @@
+require "securerandom"
+
+module Api
+  module V1
+    class UploadsController < ApplicationController
+      # POST /api/v1/uploads
+      def create
+        file = params[:file]
+        if file.blank?
+          return render_unprocessable_with("File is required.")
+        end
+
+        conversation = find_conversation(params[:conversation_id])
+
+        unless conversation.mode == "upload"
+          return render_unprocessable_with("Conversation is not in upload mode.")
+        end
+
+        begin
+          extracted_text = FileContentExtractor.extract(file.tempfile.path, file.content_type)
+        rescue FileContentExtractor::UnsupportedFileTypeError
+          return render_unprocessable_with("Unsupported file type")
+        end
+
+        extraction_result = ClaudeExtractionService.call(text: extracted_text)
+
+        uploaded_file = UploadedFile.new(
+          conversation_id:   conversation.id,
+          original_filename: file.original_filename,
+          content_type:      file.content_type,
+          file_size:         file.size,
+          storage_path:      "uploads/#{SecureRandom.uuid}/#{file.original_filename}",
+          processed:         true
+        )
+
+        unless uploaded_file.save
+          return render json: {
+            error: {
+              code:    "UNPROCESSABLE",
+              message: "Invalid parameters.",
+              details: uploaded_file.errors.full_messages
+            }
+          }, status: :unprocessable_entity
+        end
+
+        conversation.update!(
+          built_json: extraction_result[:parsed] || {},
+          status:     "completed"
+        )
+
+        render json: {
+          upload: {
+            id:                uploaded_file.id,
+            original_filename: uploaded_file.original_filename,
+            processed:         uploaded_file.processed,
+            validation:        extraction_result[:validation]
+          }
+        }, status: :created
+      end
+
+      # GET /api/v1/uploads/:id
+      def show
+        upload = find_upload(params[:id])
+
+        render json: {
+          upload: {
+            id:                upload.id,
+            original_filename: upload.original_filename,
+            content_type:      upload.content_type,
+            file_size:         upload.file_size,
+            processed:         upload.processed,
+            conversation_id:   upload.conversation_id
+          }
+        }, status: :ok
+      end
+
+      private
+
+      def find_conversation(id)
+        scope = Conversation.where(lms_tenant_id: Current.tenant.id)
+        scope = scope.where(lms_user_id: Current.user_id) unless Current.is_admin
+        scope.find(id)
+      end
+
+      def find_upload(id)
+        scope = UploadedFile
+          .joins(:conversation)
+          .where(conversations: { lms_tenant_id: Current.tenant.id })
+        scope = scope.where(conversations: { lms_user_id: Current.user_id }) unless Current.is_admin
+        scope.find(id)
+      end
+
+      def render_unprocessable_with(message)
+        render json: {
+          error: { code: "UNPROCESSABLE", message: message }
+        }, status: :unprocessable_entity
+      end
+    end
+  end
+end
