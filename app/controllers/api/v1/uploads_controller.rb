@@ -10,11 +10,23 @@ module Api
           return render_unprocessable_with("File is required.")
         end
 
+        max_mb    = ENV.fetch("MAX_UPLOAD_SIZE_MB", "10").to_i
+        max_bytes = max_mb * 1024 * 1024
+        if file.size > max_bytes
+          return render_unprocessable_with("File exceeds maximum allowed size of #{max_mb}MB")
+        end
+
+        unless FileContentExtractor::SUPPORTED_TYPES.include?(file.content_type)
+          return render_unprocessable_with("Unsupported file type")
+        end
+
         conversation = find_conversation(params[:conversation_id])
 
         unless conversation.mode == "upload"
           return render_unprocessable_with("Conversation is not in upload mode.")
         end
+
+        safe_filename = sanitize_filename(file.original_filename)
 
         begin
           extracted_text = FileContentExtractor.extract(file.tempfile.path, file.content_type)
@@ -26,10 +38,10 @@ module Api
 
         uploaded_file = UploadedFile.new(
           conversation_id:   conversation.id,
-          original_filename: file.original_filename,
+          original_filename: safe_filename,
           content_type:      file.content_type,
           file_size:         file.size,
-          storage_path:      "uploads/#{SecureRandom.uuid}/#{file.original_filename}",
+          storage_path:      "uploads/#{SecureRandom.uuid}/#{safe_filename}",
           processed:         true
         )
 
@@ -88,6 +100,10 @@ module Api
           .where(conversations: { lms_tenant_id: Current.tenant.id })
         scope = scope.where(conversations: { lms_user_id: Current.user_id }) unless Current.is_admin
         scope.find(id)
+      end
+
+      def sanitize_filename(filename)
+        File.basename(filename.to_s.gsub(/[\/\\:\*\?\"<>\|\0]/, "_"))
       end
 
       def render_unprocessable_with(message)
