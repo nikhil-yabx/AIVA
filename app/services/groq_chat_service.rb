@@ -1,7 +1,7 @@
 require "json"
 require_relative "prompts/chat_system_prompt"
 
-class ClaudeChatService
+class GroqChatService
   JSON_PROGRESS_REGEX = /```json_progress\s*(\{.*?\})\s*```/m
 
   def self.call(conversation:, user_message:)
@@ -15,7 +15,7 @@ class ClaudeChatService
 
   def call
     persist_user_message
-    response_text = ask_claude
+    response_text = ask_groq
     extract_and_merge_json(response_text)
     assistant_message = persist_assistant_message(response_text)
 
@@ -31,14 +31,16 @@ class ClaudeChatService
     @conversation.messages.create!(role: "user", content: @user_message)
   end
 
-  def ask_claude
+  def ask_groq
     response = Timeout.timeout(120) do
-      ANTHROPIC_CLIENT.messages(
+      GROQ_CLIENT.chat(
         parameters: {
-          model: ENV.fetch("CLAUDE_CHAT_MODEL", "claude-sonnet-4-6"),
+          model: ENV.fetch("GROQ_CHAT_MODEL", "llama-3.3-70b-versatile"),
           max_tokens: 2048,
-          system: Prompts::CHAT_SYSTEM_PROMPT,
-          messages: history_for_api
+          messages: [
+            { role: "system", content: Prompts::CHAT_SYSTEM_PROMPT },
+            *history_for_api
+          ]
         }
       )
     end
@@ -46,14 +48,9 @@ class ClaudeChatService
   end
 
   def extract_text(response)
-    content = response.is_a?(Hash) ? (response["content"] || response[:content]) : nil
-    raise "Unexpected Anthropic response shape: #{response.inspect}" if content.blank?
-
-    text_blocks = content.select do |block|
-      type = block["type"] || block[:type]
-      type == "text"
+    response.dig("choices", 0, "message", "content").tap do |text|
+      raise "Unexpected Groq response shape: #{response.inspect}" if text.blank?
     end
-    text_blocks.map { |block| block["text"] || block[:text] }.join
   end
 
   def history_for_api
@@ -80,7 +77,7 @@ class ClaudeChatService
     end
     @conversation.update!(built_json: merged)
   rescue JSON::ParserError => e
-    Rails.logger.error("[ClaudeChatService] JSON parse error in response: #{e.message}")
+    Rails.logger.error("[GroqChatService] JSON parse error in response: #{e.message}")
     nil
   end
 

@@ -1,7 +1,7 @@
 require "json"
 require_relative "prompts/extraction_system_prompt"
 
-class ClaudeExtractionService
+class GroqExtractionService
   JSON_BLOCK_REGEX = /```json\s*(\{.*?\})\s*```/m
 
   def self.call(text:)
@@ -13,7 +13,7 @@ class ClaudeExtractionService
   end
 
   def call
-    raw_response = ask_claude
+    raw_response = ask_groq
     json_string = extract_json_block(raw_response)
 
     return no_json_block_result if json_string.nil?
@@ -33,14 +33,16 @@ class ClaudeExtractionService
 
   private
 
-  def ask_claude
+  def ask_groq
     response = Timeout.timeout(120) do
-      ANTHROPIC_CLIENT.messages(
+      GROQ_CLIENT.chat(
         parameters: {
-          model: ENV.fetch("CLAUDE_EXTRACTION_MODEL", "claude-opus-4-7"),
+          model: ENV.fetch("GROQ_EXTRACTION_MODEL", "llama-3.3-70b-versatile"),
           max_tokens: 4096,
-          system: Prompts::EXTRACTION_SYSTEM_PROMPT,
-          messages: [{ role: "user", content: @text }]
+          messages: [
+            { role: "system", content: Prompts::EXTRACTION_SYSTEM_PROMPT },
+            { role: "user", content: @text }
+          ]
         }
       )
     end
@@ -48,14 +50,9 @@ class ClaudeExtractionService
   end
 
   def extract_text(response)
-    content = response.is_a?(Hash) ? (response["content"] || response[:content]) : nil
-    raise "Unexpected Anthropic response shape: #{response.inspect}" if content.blank?
-
-    text_blocks = content.select do |block|
-      type = block["type"] || block[:type]
-      type == "text"
+    response.dig("choices", 0, "message", "content").tap do |text|
+      raise "Unexpected Groq response shape: #{response.inspect}" if text.blank?
     end
-    text_blocks.map { |block| block["text"] || block[:text] }.join
   end
 
   def extract_json_block(text)
