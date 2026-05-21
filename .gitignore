@@ -32,7 +32,23 @@
 /config/*.key
 
 **/**/.keep
+
+# Claude Code session files and build-planning artifacts
 .team/
 .claude/
-.dockerignore
-.gitattributes
+
+# SimpleCov HTML output
+/coverage/
+
+# macOS metadata
+.DS_Store
+
+# Editor swap/backup files
+*.swp
+*.swo
+*~
+
+# Frontend build artifacts (React SPA — T32)
+/aiva-frontend/node_modules/
+/aiva-frontend/dist/
+/aiva-frontend/.env.local
