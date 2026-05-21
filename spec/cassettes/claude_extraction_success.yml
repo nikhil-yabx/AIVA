@@ -1,0 +1,23 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.anthropic.com/v1/messages
+    body:
+      encoding: UTF-8
+      string: ''
+    headers:
+      Content-Type:
+      - application/json
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json; charset=utf-8
+    body:
+      encoding: UTF-8
+      string: '{"id":"msg_03","type":"message","role":"assistant","model":"claude-opus-4-7","content":[{"type":"text","text":"Here is the data:\n\n```json\n{\"partner\":{\"name\":\"Acme\",\"country\":\"KE\",\"set_currency_manually\":false,\"enable_kyc\":true,\"excise_fee_type\":\"percent\",\"excise_fee\":0.1,\"vat_fee_type\":\"percent\",\"vat_fee\":0.16,\"display_name\":\"Acme\",\"file_storage_service\":\"s3\"},\"disburse_wallet\":{\"name\":\"DW\",\"mno_type\":\"mpesa\",\"msisdn\":\"254700000000\",\"pin\":\"1234\"},\"collection_wallet\":{\"name\":\"CW\",\"mno_type\":\"mpesa\",\"msisdn\":\"254711000000\",\"pin\":\"5678\"},\"products\":[{\"product_type\":\"loan\",\"name\":\"P1\",\"product_variant\":[{\"name\":\"V1\",\"min_loan_amount\":100,\"max_loan_amount\":10000,\"balance_round_off_type\":\"round\",\"loan_duration\":30,\"duration_unit\":\"days\"}]}],\"funding_sources\":[{\"description\":\"Fund1\",\"required_rate_of_return\":0.15,\"product_name\":\"P1\"}]}\n```"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":120,"output_tokens":400}}'
+  recorded_at: Thu, 21 May 2026 10:00:00 GMT
+recorded_with: VCR 6.2.0

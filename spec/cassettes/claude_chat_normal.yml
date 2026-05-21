@@ -1,0 +1,23 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.anthropic.com/v1/messages
+    body:
+      encoding: UTF-8
+      string: ''
+    headers:
+      Content-Type:
+      - application/json
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json; charset=utf-8
+    body:
+      encoding: UTF-8
+      string: '{"id":"msg_01","type":"message","role":"assistant","model":"claude-sonnet-4-6-20250514","content":[{"type":"text","text":"I''ll collect that.\n\n```json_progress\n{\"section_collected\":\"partner\",\"data\":{\"name\":\"Acme Corp\",\"country\":\"KE\"}}\n```\n\nWhat else?"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":50,"output_tokens":80}}'
+  recorded_at: Thu, 21 May 2026 10:00:00 GMT
+recorded_with: VCR 6.2.0
