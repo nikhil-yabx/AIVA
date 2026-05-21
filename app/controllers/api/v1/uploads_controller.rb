@@ -55,6 +55,10 @@ module Api
           }, status: :unprocessable_entity
         end
 
+        dest = Rails.root.join(ENV.fetch("UPLOAD_STORAGE_PATH", "storage"), uploaded_file.storage_path).to_s
+        FileUtils.mkdir_p(File.dirname(dest))
+        FileUtils.cp(file.tempfile.path, dest)
+
         conversation.update!(
           built_json: extraction_result[:parsed] || {},
           status:     "completed"
