@@ -20,7 +20,11 @@ class ApplicationController < ActionController::API
     return render_unauthorized unless token
 
     payload = JwtService.verify(token)
-    session_record = AivaSession.find_by(id: payload["session_id"])
+    session_id = payload["session_id"]
+
+    session_record = Rails.cache.fetch("aiva_session:#{session_id}", expires_in: 5.minutes) do
+      AivaSession.find_by(id: session_id)
+    end
     return render_unauthorized unless session_record
     return render_unauthorized if session_record.expired?
 
