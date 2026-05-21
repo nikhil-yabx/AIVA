@@ -33,14 +33,16 @@ class ClaudeChatService
 
   def ask_claude
     client = Anthropic::Client.new(access_token: ENV.fetch("ANTHROPIC_API_KEY"))
-    response = client.messages(
-      parameters: {
-        model: ENV.fetch("CLAUDE_CHAT_MODEL", "claude-sonnet-4-6"),
-        max_tokens: 2048,
-        system: Prompts::CHAT_SYSTEM_PROMPT,
-        messages: history_for_api
-      }
-    )
+    response = Timeout.timeout(120) do
+      client.messages(
+        parameters: {
+          model: ENV.fetch("CLAUDE_CHAT_MODEL", "claude-sonnet-4-6"),
+          max_tokens: 2048,
+          system: Prompts::CHAT_SYSTEM_PROMPT,
+          messages: history_for_api
+        }
+      )
+    end
     extract_text(response)
   end
 
