@@ -42,7 +42,7 @@ module Api
       private
 
       def find_conversation
-        scope = Conversation.where(lms_tenant_id: Current.tenant.id)
+        scope = Conversation.includes(:messages).where(lms_tenant_id: Current.tenant.id)
         scope = scope.where(lms_user_id: Current.user_id) unless Current.is_admin
         scope.find(params[:id])
       end
