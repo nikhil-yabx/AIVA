@@ -32,9 +32,8 @@ class ClaudeChatService
   end
 
   def ask_claude
-    client = Anthropic::Client.new(access_token: ENV.fetch("ANTHROPIC_API_KEY"))
     response = Timeout.timeout(120) do
-      client.messages(
+      ANTHROPIC_CLIENT.messages(
         parameters: {
           model: ENV.fetch("CLAUDE_CHAT_MODEL", "claude-sonnet-4-6"),
           max_tokens: 2048,
@@ -72,14 +71,16 @@ class ClaudeChatService
       parsed = JSON.parse(match.first)
       section = parsed["section_collected"]
       data    = parsed["data"]
-      next if section.blank? || section == "complete" || data.blank?
+      if section == "complete"
+        @conversation.update!(status: "completed")
+        next
+      end
+      next if section.blank? || data.blank?
       merged[section] = data
     end
     @conversation.update!(built_json: merged)
-  rescue JSON::ParserError
-    # If any block is malformed, skip silently - the assistant message is still persisted
-    # and the operator can correct via the next turn. We do not want a bad JSON block to
-    # cost the operator their reply.
+  rescue JSON::ParserError => e
+    Rails.logger.error("[ClaudeChatService] JSON parse error in response: #{e.message}")
     nil
   end
 
