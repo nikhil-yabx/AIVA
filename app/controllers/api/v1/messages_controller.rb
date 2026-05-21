@@ -24,7 +24,7 @@ module Api
           return render_unprocessable_with("Message content is required.")
         end
 
-        result = ClaudeChatService.call(conversation: conversation, user_message: content)
+        result = GroqChatService.call(conversation: conversation, user_message: content)
 
         render json: {
           message: {
@@ -61,7 +61,7 @@ module Api
         response.headers["X-Accel-Buffering"] = "no"
 
         begin
-          result = ClaudeChatService.call(conversation: conversation, user_message: content)
+          result = GroqChatService.call(conversation: conversation, user_message: content)
 
           payload = {
             role:       "assistant",

@@ -1,6 +1,6 @@
 # AIVA
 
-AIVA is a Rails 8 API-only application backed by a React SPA that assists LMS operators in onboarding new lending partners. It offers two ways to build the partner ingestion JSON: a multi-turn Claude Sonnet 4.6 chat that fills the payload incrementally, and a PDF/DOCX upload pipeline that extracts the same payload in one shot via Claude Opus 4.7. Once the JSON is reviewed, AIVA submits it to the target LMS instance's admin ingestion API. AIVA is multi-tenant — one deployment serves multiple LMS instances, each authenticated through its own OAuth introspection endpoint.
+AIVA is a Rails 8 API-only application backed by a React SPA that assists LMS operators in onboarding new lending partners. It offers two ways to build the partner ingestion JSON: a multi-turn Groq llama-3.3-70b-versatile chat that fills the payload incrementally, and a PDF/DOCX upload pipeline that extracts the same payload in one shot via Groq llama-3.3-70b-versatile. Once the JSON is reviewed, AIVA submits it to the target LMS instance's admin ingestion API. AIVA is multi-tenant — one deployment serves multiple LMS instances, each authenticated through its own OAuth introspection endpoint.
 
 ## Prerequisites
 
@@ -39,9 +39,9 @@ The Vite dev server boots on `http://localhost:5173` and proxies `/api/v1` to th
 | `RAILS_ENV` | Rails environment (`development`, `test`, `production`) |
 | `DATABASE_URL` | PostgreSQL connection string |
 | `SECRET_KEY_BASE` | Rails secret key base (production) |
-| `ANTHROPIC_API_KEY` | Anthropic API key used for chat and extraction calls |
-| `CLAUDE_CHAT_MODEL` | Anthropic model id for chat mode (e.g. `claude-sonnet-4-6`) |
-| `CLAUDE_EXTRACTION_MODEL` | Anthropic model id for extraction (e.g. `claude-opus-4-7`) |
+| `GROQ_API_KEY` | Groq API key for chat and extraction calls |
+| `GROQ_CHAT_MODEL` | Groq model id for chat mode (e.g. `llama-3.3-70b-versatile`) |
+| `GROQ_EXTRACTION_MODEL` | Groq model id for extraction (e.g. `llama-3.3-70b-versatile`) |
 | `AIVA_ADMIN_SCOPE_NAMES` | Comma-separated OAuth scopes that grant AIVA admin access |
 | `CORS_ORIGINS` | Comma-separated list of allowed origins for the SPA |
 | `UPLOAD_STORAGE_PATH` | Absolute path where uploaded files are stored (outside `public/`) |

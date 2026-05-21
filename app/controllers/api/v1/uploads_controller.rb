@@ -34,7 +34,7 @@ module Api
           return render_unprocessable_with("Unsupported file type")
         end
 
-        extraction_result = ClaudeExtractionService.call(text: extracted_text)
+        extraction_result = GroqExtractionService.call(text: extracted_text)
 
         uploaded_file = UploadedFile.new(
           conversation_id:   conversation.id,

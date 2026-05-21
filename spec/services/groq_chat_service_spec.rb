@@ -1,16 +1,18 @@
 require "rails_helper"
 
-RSpec.describe ClaudeChatService do
+RSpec.describe GroqChatService do
   let(:tenant) { create(:lms_tenant) }
   let(:conversation) { create(:conversation, lms_tenant: tenant, built_json: {}) }
 
-  def stub_claude_response(text)
-    response = {
-      "content" => [{ "type" => "text", "text" => text }],
-      "model" => "claude-sonnet-4-6-20250514",
-      "stop_reason" => "end_turn"
+  def groq_response(text)
+    {
+      "choices" => [{ "message" => { "role" => "assistant", "content" => text } }],
+      "model" => "llama-3.3-70b-versatile"
     }
-    allow(ANTHROPIC_CLIENT).to receive(:messages).and_return(response)
+  end
+
+  def stub_groq_response(text)
+    allow(GROQ_CLIENT).to receive(:chat).and_return(groq_response(text))
   end
 
   describe ".call" do
@@ -21,7 +23,7 @@ RSpec.describe ClaudeChatService do
           "```\n\nWhat else?"
       end
 
-      before { stub_claude_response(assistant_text) }
+      before { stub_groq_response(assistant_text) }
 
       it "persists a user message" do
         expect {
@@ -54,13 +56,6 @@ RSpec.describe ClaudeChatService do
         described_class.call(conversation: conversation, user_message: "Hi")
         expect(conversation.reload.status).to eq("in_progress")
       end
-
-      it "calls ANTHROPIC_CLIENT.messages" do
-        expect(ANTHROPIC_CLIENT).to receive(:messages).once.and_call_original
-        described_class.call(conversation: conversation, user_message: "Hi")
-      rescue StandardError
-        # call_original is fine here because we stubbed in `before`
-      end
     end
 
     context "with a complete signal" do
@@ -70,7 +65,7 @@ RSpec.describe ClaudeChatService do
           "```\n\nAll done!"
       end
 
-      before { stub_claude_response(assistant_text) }
+      before { stub_groq_response(assistant_text) }
 
       it "marks the conversation as completed" do
         described_class.call(conversation: conversation, user_message: "We're done")
@@ -81,7 +76,7 @@ RSpec.describe ClaudeChatService do
     context "with no json_progress block" do
       let(:assistant_text) { "Tell me more about your business." }
 
-      before { stub_claude_response(assistant_text) }
+      before { stub_groq_response(assistant_text) }
 
       it "does not change built_json" do
         described_class.call(conversation: conversation, user_message: "Hi")
@@ -99,7 +94,7 @@ RSpec.describe ClaudeChatService do
         "Here:\n\n```json_progress\n{ not valid json }\n```"
       end
 
-      before { stub_claude_response(assistant_text) }
+      before { stub_groq_response(assistant_text) }
 
       it "logs the parse error and does not raise" do
         expect(Rails.logger).to receive(:error).with(/JSON parse error/)
@@ -112,6 +107,11 @@ RSpec.describe ClaudeChatService do
         described_class.call(conversation: conversation, user_message: "Hi")
         expect(conversation.reload.built_json).to eq({})
       end
+
+      it "still returns content" do
+        result = described_class.call(conversation: conversation, user_message: "Hi")
+        expect(result[:content]).to eq(assistant_text)
+      end
     end
 
     context "with multiple json_progress blocks in one response" do
@@ -122,7 +122,7 @@ RSpec.describe ClaudeChatService do
           "{\"section_collected\":\"disburse_wallet\",\"data\":{\"name\":\"DW\"}}\n```"
       end
 
-      before { stub_claude_response(assistant_text) }
+      before { stub_groq_response(assistant_text) }
 
       it "merges both sections into built_json" do
         described_class.call(conversation: conversation, user_message: "Hi")
