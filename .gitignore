@@ -52,3 +52,4 @@
 /aiva-frontend/node_modules/
 /aiva-frontend/dist/
 /aiva-frontend/.env.local
+/aiva-frontend/package-lock.json

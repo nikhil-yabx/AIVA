@@ -26,8 +26,8 @@ The API boots on `http://localhost:3000`.
 
 ```sh
 cd aiva-frontend
-npm install
-npm run dev
+yarn install
+yarn dev
 ```
 
 The Vite dev server boots on `http://localhost:5173` and proxies `/api/v1` to the Rails backend.
