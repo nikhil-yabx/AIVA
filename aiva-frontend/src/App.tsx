@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import AuthCallback from "./pages/AuthCallback";
 import SetupPage from "./pages/SetupPage";
+import AdminPage from "./pages/AdminPage";
 import { useAuthStore } from "./store/authStore";
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default function App() {
           </PrivateRoute>
         }
       />
+      <Route path="/admin" element={<PrivateRoute><AdminPage /></PrivateRoute>} />
       <Route path="*" element={<Navigate to="/setup" replace />} />
     </Routes>
   );
