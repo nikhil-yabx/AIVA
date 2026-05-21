@@ -10,32 +10,39 @@ module Api
 
         conversation = find_conversation(conversation_id)
 
-        unless conversation.status == "completed"
-          return render_unprocessable_with("Conversation must be completed before submission")
-        end
+        conversation.with_lock do
+          if conversation.status == "submitted"
+            return render json: {
+              submission: { conversation_id: conversation.id, status: "submitted" }
+            }, status: :ok
+          end
 
-        if conversation.built_json.blank?
-          return render_unprocessable_with("No data to submit")
-        end
+          unless conversation.status == "completed"
+            return render_unprocessable_with("Conversation must be completed before submission")
+          end
 
-        result = LmsSubmissionService.call(conversation: conversation, session: Current.session)
+          return render_unprocessable_with("No data to submit") if conversation.built_json.blank?
 
-        if result[:success]
-          render json: {
-            submission: {
-              conversation_id: conversation.id,
-              status:          result[:status],
-              lms_response:    result[:body]
-            }
-          }, status: :ok
-        else
-          render json: {
-            error: {
-              code:    "SUBMISSION_FAILED",
-              message: "LMS rejected the submission",
-              details: result[:body]
-            }
-          }, status: :unprocessable_entity
+          result = LmsSubmissionService.call(conversation: conversation, session: Current.session)
+
+          if result[:success]
+            conversation.update!(status: "submitted")
+            render json: {
+              submission: {
+                conversation_id: conversation.id,
+                status:          "submitted",
+                lms_response:    result[:body]
+              }
+            }, status: :ok
+          else
+            render json: {
+              error: {
+                code:    "SUBMISSION_FAILED",
+                message: "LMS rejected the submission",
+                details: result[:body]
+              }
+            }, status: :unprocessable_entity
+          end
         end
       rescue LmsSubmissionService::GatewayError
         render json: {
