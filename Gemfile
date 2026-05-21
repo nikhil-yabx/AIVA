@@ -9,7 +9,7 @@ gem "jwt", "~> 2.8"
 gem "attr_encrypted", "~> 4.0"
 
 # AI
-gem "anthropic", "~> 0.3"
+gem "ruby-openai", "~> 7.0"
 
 # HTTP client
 gem "faraday", "~> 2.9"
