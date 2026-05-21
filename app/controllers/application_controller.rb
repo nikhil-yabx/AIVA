@@ -8,6 +8,13 @@ class ApplicationController < ActionController::API
 
   private
 
+  def append_info_to_payload(payload)
+    super
+    payload[:tenant_id] = Current.tenant&.id
+    payload[:user_id]   = Current.user_id
+    payload[:is_admin]  = Current.is_admin
+  end
+
   def authenticate_request!
     token = request.headers["Authorization"]&.split(" ")&.last
     return render_unauthorized unless token
