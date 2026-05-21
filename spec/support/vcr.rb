@@ -7,7 +7,7 @@ VCR.configure do |config|
     record: :none,
     match_requests_on: %i[method host path]
   }
-  config.filter_sensitive_data("<ANTHROPIC_API_KEY>") { ENV["ANTHROPIC_API_KEY"] }
+  config.filter_sensitive_data("<GROQ_API_KEY>") { ENV["GROQ_API_KEY"] }
   config.configure_rspec_metadata!
   config.ignore_localhost = true
 end
