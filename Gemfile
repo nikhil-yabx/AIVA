@@ -31,6 +31,9 @@ gem "rack-attack", "~> 6.7"
 # Observability
 gem "lograge", "~> 0.14"
 
+# Pagination
+gem "kaminari", "~> 1.2"
+
 # Infrastructure
 gem "bootsnap", require: false
 gem "kamal", require: false
