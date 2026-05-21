@@ -40,5 +40,13 @@ module Aiva
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    config.action_dispatch.default_headers = {
+      "X-Frame-Options"                     => "SAMEORIGIN",
+      "X-XSS-Protection"                    => "0",
+      "X-Content-Type-Options"              => "nosniff",
+      "X-Permitted-Cross-Domain-Policies"   => "none",
+      "Referrer-Policy"                     => "strict-origin-when-cross-origin"
+    }
   end
 end
