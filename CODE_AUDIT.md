@@ -31,6 +31,23 @@ The AIVA platform has a solid architectural foundation based on Rails 8 and a we
 - Use `FileUtils.mkdir_p` and `FileUtils.cp` (or `mv`) to persist the file.
 - Better yet, adopt **Active Storage** for a more robust, cloud-ready solution.
 
+### 2.4 Chat Completion Logic Missing
+**Location:** `app/services/claude_chat_service.rb`
+**Problem:** The code explicitly skips the `"complete"` signal from Claude (`next if section == "complete"`).
+**Impact:** Chat-based conversations can never reach the `completed` status and therefore can never be submitted to the LMS.
+**Recommendation:** 
+- Update `extract_and_merge_json` to transition the conversation to `completed` status when the AI signals completion.
+
+### 2.5 Lack of Idempotency/Locking on Submission
+**Location:** `app/controllers/api/v1/submissions_controller.rb`
+**Problem:** Multiple rapid clicks on "Submit" will trigger multiple concurrent requests to the LMS without any database-level locking or atomic status check.
+**Impact:** Duplicate partner setups in the LMS.
+**Recommendation:** 
+- Use `with_lock` when updating conversation status during submission.
+- Implement an idempotent "submitted" state check at the very start of the `create` action.
+- Update `conversation.status` to `submitted` upon success (currently missing).
+
+
 ### 2.3 Single Point of Failure: Database Lookups per Request
 **Location:** `app/controllers/application_controller.rb`
 **Problem:** `authenticate_request!` performs an `AivaSession.find_by` on every single request.
