@@ -34,9 +34,8 @@ class ClaudeExtractionService
   private
 
   def ask_claude
-    client = Anthropic::Client.new(access_token: ENV.fetch("ANTHROPIC_API_KEY"))
     response = Timeout.timeout(120) do
-      client.messages(
+      ANTHROPIC_CLIENT.messages(
         parameters: {
           model: ENV.fetch("CLAUDE_EXTRACTION_MODEL", "claude-opus-4-7"),
           max_tokens: 4096,
