@@ -9,8 +9,8 @@ RSpec.describe "Api::V1::Messages", type: :request do
   end
 
   before do
-    allow(ClaudeChatService).to receive(:call).and_return(
-      content:    "Hello from Claude",
+    allow(GroqChatService).to receive(:call).and_return(
+      content:    "Hello from Groq",
       built_json: { "partner" => { "name" => "Acme" } }
     )
   end
@@ -35,17 +35,17 @@ RSpec.describe "Api::V1::Messages", type: :request do
         expect(response).to have_http_status(:ok)
         expect(json_body["message"]).to include(
           "role"       => "assistant",
-          "content"    => "Hello from Claude",
+          "content"    => "Hello from Groq",
           "built_json" => { "partner" => { "name" => "Acme" } }
         )
       end
 
-      it "calls ClaudeChatService.call with the conversation and trimmed content" do
+      it "calls GroqChatService.call with the conversation and trimmed content" do
         post "/api/v1/conversations/#{conversation.id}/messages",
           params: { content: "  Padded message  " }.to_json,
           headers: headers
 
-        expect(ClaudeChatService).to have_received(:call)
+        expect(GroqChatService).to have_received(:call)
           .with(conversation: an_instance_of(Conversation), user_message: "Padded message")
       end
     end

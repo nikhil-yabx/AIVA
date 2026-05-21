@@ -26,7 +26,7 @@ RSpec.describe "Api::V1::Uploads", type: :request do
   before do
     allow(FileContentExtractor).to receive(:extract)
       .and_return("Extracted text from document")
-    allow(ClaudeExtractionService).to receive(:call).and_return(
+    allow(GroqExtractionService).to receive(:call).and_return(
       raw_json:   nil,
       parsed:     { "partner" => { "name" => "Acme" } },
       validation: { valid: true, missing_fields: [], errors: [] }
