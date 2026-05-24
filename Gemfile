@@ -5,7 +5,7 @@ gem "pg", "~> 1.5"
 gem "puma", "~> 6.0"
 
 # Auth
-gem "jwt", "~> 2.8"
+gem "jwt", "~> 3.2"
 gem "attr_encrypted", "~> 4.0"
 
 # AI
