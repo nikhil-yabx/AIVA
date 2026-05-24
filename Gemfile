@@ -25,7 +25,7 @@ gem "solid_queue"
 gem "solid_cable"
 
 # API / security
-gem "rack-cors", "~> 2.0"
+gem "rack-cors", "~> 3.0"
 gem "rack-attack", "~> 6.7"
 
 # Observability
