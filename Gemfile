@@ -17,7 +17,7 @@ gem "faraday-retry", "~> 2.2"
 
 # File processing
 gem "pdf-reader", "~> 2.12"
-gem "docx", "~> 0.8"
+gem "docx", "~> 0.10"
 
 # Background jobs
 gem "solid_cache"
